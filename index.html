@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Турнир — Double Elimination</title>
+<style>
+:root{--bg:#071522;--panel:#0b1b2a;--panel2:#102538;--line:#29475d;--muted:#91a9ba;--text:#e4edf4;--teal:#00c99a;--gold:#f2b544;--red:#df6d70}
+*{box-sizing:border-box}body{margin:0;color:var(--text);font:14px/1.4 Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(ellipse at 28% 5%,#29415a 0,transparent 30%),linear-gradient(145deg,#06111d,#0b2032 60%,#071522);min-height:100vh}
+header{padding:18px 22px 8px;display:flex;justify-content:space-between;gap:14px;align-items:center}.brand{font-weight:900;letter-spacing:.08em;color:#dcebf5}.brand span{color:var(--teal)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,input{font:inherit;color:inherit}button{border:1px solid #35566e;background:#102638;border-radius:7px;padding:8px 12px;cursor:pointer}button:hover{border-color:var(--teal);background:#153348}.primary{background:#087d6a;border-color:#07977e}.wrap{padding:8px 14px 30px;max-width:2200px;margin:auto}
+.notice,.panel{border:1px solid #35566e;background:rgba(7,22,35,.88);border-radius:10px;margin-bottom:12px;box-shadow:0 8px 28px #0003}.notice{padding:10px 14px;color:#b9d5e4;font-weight:700}.panel{padding:13px}
+.panelhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;justify-content:space-between}.panelhead-left{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.panelhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.roster{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:5px}
+.team-input{width:100%;background:#102437;border:1px solid #2c4a60;border-radius:5px;padding:5px 7px;font-weight:700;font-size:11px;min-height:24px;outline:none;color:var(--text)}
+.team-input::placeholder{color:#698396;font-style:italic;font-weight:500}
+.team-input:focus{border-color:var(--teal);background:#153348}
+.section-title{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.section-title h2{font-size:17px;margin:0}.toolbar{display:flex;gap:6px;align-items:center;margin:8px 0 12px;padding:5px;border:1px solid #29465b;border-radius:7px;background:#081725}
+.toolbar button{padding:4px 9px}.zoomlabel{font-size:11px;color:#a9bfce;min-width:38px;text-align:center}
+.bracket-wrap{overflow:auto;border:1px solid #29475d;border-radius:10px;background:linear-gradient(150deg,rgba(16,38,56,.94),rgba(7,22,35,.98));padding:12px;scrollbar-color:#345a70 #0a1927}
+.bracket{display:flex;gap:20px;align-items:stretch;min-width:max-content;transform-origin:top left}
+.round{width:162px;display:flex;flex-direction:column;flex-shrink:0}.round h3{height:36px;margin:0 0 8px;color:var(--teal);font-size:11px;letter-spacing:.05em;text-transform:uppercase}.round h3 small{display:block;color:#819daf;font-size:9px;font-weight:500;text-transform:none;letter-spacing:0}
+.matches{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:9px}
+.match{border:1px solid #27604f;background:#10283a;border-radius:7px;padding:5px;box-shadow:0 4px 12px #0003;cursor:pointer;min-height:68px;position:relative}.match:hover{border-color:var(--teal)}.match.done{border-color:#287d68}.match.final{border-color:var(--gold)}
+.matchtop{display:flex;justify-content:space-between;font-size:9px;color:#a8c2d2;margin-bottom:4px}.status{color:#28d89e;font-weight:900}.slot{display:flex;align-items:center;gap:5px;padding:3px 4px;border-radius:4px;background:#18384a;margin:2px 0;font-size:10px;min-height:19px}.slot.winner{background:#16463f;color:#e1fff7;font-weight:800}.slot .seed{color:#8faabd;width:15px}.slot .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score{font-weight:900;color:var(--gold);min-width:15px;text-align:center}.matchfoot{font-size:8px;color:#8fa9b9;margin-top:3px}
+.empty{color:#698396;font-style:italic}.lower h3{color:#e3a83d}.lower .match{border-color:#70542b}.grand .match{border-color:var(--gold);min-height:95px}
+.search{background:#0b1b2a;border:1px solid #35566e;border-radius:6px;padding:8px 10px;width:180px}
+footer{color:#7893a5;font-size:11px;text-align:center;padding:10px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.open{display:flex}.dialog{width:min(420px,100%);background:#0c2030;border:1px solid #42627a;border-radius:12px;padding:18px;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 14px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:12px;color:#9eb6c6}.field input{width:100%;background:#071725;border:1px solid #34546a;border-radius:6px;padding:9px}.dialogactions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn-danger{border-color:#7a3840;color:#f3a8ae}.btn-danger:hover{border-color:var(--red);background:#2d151b}
+.save-badge{font-size:11px;color:var(--teal);opacity:.9}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}.roster{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:10px}.round{width:145px}.wrap{padding:7px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ARENA <span>TOURNAMENTS</span></div><div class="actions"><input class="search" id="search" placeholder="Найти клан"><button type="button" id="reset" onclick="resetAll()">Сбросить результаты</button><button type="button" id="export">Экспорт JSON</button></div></header>
+<main class="wrap">
+<div class="notice">Идёт Double Elimination · 32 места · два поражения до вылета</div>
+<section class="panel">
+  <div class="panelhead">
+    <div class="panelhead-left">
+      <h2>Участники · <span id="count">0</span></h2>
+      <span class="muted">Теги кланов · впиши название в любую ячейку</span>
+      <span class="save-badge" id="saveStatus"></span>
+    </div>
+    <button type="button" class="btn-danger" onclick="clearRoster()" style="padding:4px 10px;font-size:12px">Очистить список</button>
+  </div>
+  <div class="roster" id="roster"></div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>Основной этап · верхняя и нижняя сетки</h2><span class="muted">32 места · Double Elimination</span></div>
+<div class="section-title"><b>Верхняя сетка</b><span class="muted">Победа ведёт дальше · поражение переводит в нижнюю</span></div>
+<div class="toolbar"><button type="button" id="zin">＋</button><button type="button" id="zout">－</button><button type="button" id="fit">100%</button><button type="button" id="fullscreen">⛶</button><span class="zoomlabel" id="zoomlabel">100%</span><span class="muted">Нажми на матч, чтобы ввести счёт и победителя</span></div>
+<div class="bracket-wrap" id="upperWrap"><div class="bracket" id="upper"></div></div>
+<div style="height:18px"></div>
+<div class="section-title"><b style="color:var(--gold)">Нижняя сетка</b><span class="muted">Проигравшие верхней сетки получают второй шанс</span></div>
+<div class="bracket-wrap" id="lowerWrap"><div class="bracket lower" id="lower"></div></div>
+<div style="height:18px"></div>
+<div class="section-title"><b style="color:var(--gold)">Гранд-финал</b><span class="muted">Победитель верхней сетки против победителя нижней</span></div>
+<div class="bracket-wrap"><div class="bracket grand" id="grand"></div></div>
+</section>
+<footer>Демонстрационный турнирный менеджер · данные сохраняются в браузере автоматически</footer>
+</main>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle">Матч</h2><div class="muted" id="modalInfo"></div><div class="field"><label id="labelA">Участник 1</label><input id="scoreA" type="number" min="0" value="0"></div><div class="field"><label id="labelB">Участник 2</label><input id="scoreB" type="number" min="0" value="0"></div><div class="muted">Победитель определяется по большему счёту. Ничья не допускается.</div><div class="dialogactions"><button type="button" id="cancel">Отмена</button><button type="button" class="primary" id="save">Сохранить результат</button></div></div></div>
+<script id="tournament-state-data" type="application/json">{"roster":["","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"bracket":["","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"scores":{}}</script>
+<script>
+const STORAGE_KEY = "arenaTournamentState_v10";
+const $ = id => document.getElementById(id);
+const norm = arr => [...arr, ...Array(Math.max(0, 32 - arr.length)).fill("")].slice(0, 32);
+function decodeData(str) {
+  if (!str) return null;
+  try { return JSON.parse(str); } catch (e) {}
+  try { return JSON.parse(decodeURIComponent(str)); } catch (e) {}
+  return null;
+}
+function readCookie() {
+  try {
+    const match = document.cookie.match(/(?:^|;\s*)arena_state_v10=([^;]+)/);
+    return match ? decodeData(match[1]) : null;
+  } catch (e) { return null; }
+}
+function writeCookie(str) {
+  try {
+    if (str.length < 3600) {
+      document.cookie = "arena_state_v10=" + encodeURIComponent(str) + "; path=/; max-age=31536000; SameSite=Lax";
+    }
+  } catch (e) {}
+}
+function normalizeParsed(parsed) {
+  if (!parsed || typeof parsed !== "object") return null;
+  const r = Array.isArray(parsed.roster) ? parsed.roster.slice(0, 32) : Array(32).fill("");
+  const b = Array.isArray(parsed.bracket) ? parsed.bracket.slice(0, 32) : Array(32).fill("");
+  const s = (parsed.scores && typeof parsed.scores === "object") ? parsed.scores : {};
+  while (r.length < 32) r.push("");
+  while (b.length < 32) b.push("");
+  return { roster: r, bracket: b, scores: s };
+}
+function loadState() {
+  const empty = { roster: Array(32).fill(""), bracket: Array(32).fill(""), scores: {} };
+  // 1. Проверяем встроенный JSON-блок в самом HTML-документе (если файл был сохранён/перезаписан)
+  try {
+    const embedded = $("tournament-state-data");
+    if (embedded && embedded.textContent) {
+      const p = normalizeParsed(decodeData(embedded.textContent.trim()));
+      if (p && p.roster.some(Boolean)) return p;
+    }
+  } catch (e) {}
+  // 2. Hash в URL
+  try {
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#state=")) {
+      const p = normalizeParsed(decodeData(hash.slice(7)));
+      if (p) return p;
+    }
+  } catch (e) {}
+  // 3. localStorage / sessionStorage / window.name / cookie
+  for (const getter of [
+    () => localStorage.getItem(STORAGE_KEY),
+    () => sessionStorage.getItem(STORAGE_KEY),
+    () => window.name,
+    () => readCookie()
+  ]) {
+    try {
+      const raw = getter();
+      const p = normalizeParsed(typeof raw === "string" ? decodeData(raw) : raw);
+      if (p) return p;
+    } catch (e) {}
+  }
+  return empty;
+}
+let state = loadState();
+let zoom = 1, active = null;
+function persist() {
+  const payload = {
+    roster: norm(state.roster),
+    bracket: norm(state.bracket),
+    scores: state.scores
+  };
+  const jsonStr = JSON.stringify(payload);
+  let savedSomewhere = false;
+  try {
+    const embedded = $("tournament-state-data");
+    if (embedded) embedded.textContent = jsonStr;
+  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, jsonStr); savedSomewhere = true; } catch (e) {}
+  try { sessionStorage.setItem(STORAGE_KEY, jsonStr); savedSomewhere = true; } catch (e) {}
+  try { window.name = jsonStr; savedSomewhere = true; } catch (e) {}
+  writeCookie(jsonStr);
+  try {
+    const encoded = "#state=" + encodeURIComponent(jsonStr);
+    if (window.location.hash !== encoded) {
+      history.replaceState(null, "", encoded);
+    }
+  } catch (e) {}
+  if ($("saveStatus")) {
+    $("saveStatus").textContent = savedSomewhere ? "· сохранено" : "· только в памяти вкладки";
+  }
+}
+window.resetAll = function() {
+  state.scores = {};
+  state.bracket = Array(32).fill("");
+  active = null;
+  if ($("modal")) $("modal").classList.remove("open");
+  persist();
+  render();
+};
+window.clearRoster = function() {
+  state.roster = Array(32).fill("");
+  state.bracket = Array(32).fill("");
+  state.scores = {};
+  active = null;
+  if ($("modal")) $("modal").classList.remove("open");
+  persist();
+  render();
+};
+function build() {
+ const bt = norm(state.bracket), rt = norm(state.roster), U = [], L = [];
+ for (let r = 0; r < 5; r++) {
+   let arr = [];
+   let n = 16 / Math.pow(2, r);
+   for (let i = 0; i < n; i++) {
+     let a, b;
+     if (r === 0) { a = {team: i * 2}; b = {team: i * 2 + 1}; }
+     else { a = {from: "U" + (r - 1) + "-" + (i * 2), out: "winner"}; b = {from: "U" + (r - 1) + "-" + (i * 2 + 1), out: "winner"}; }
+     arr.push({id: `U${r}-${i}`, a, b, round: r, idx: i, kind: "upper"});
+   }
+   U.push(arr);
+ }
+ const specs = [16, 8, 8, 4, 4, 2, 2, 1];
+ for (let r = 0; r < 8; r++) {
+   let arr = [];
+   for (let i = 0; i < specs[r]; i++) {
+     let a, b;
+     if (r === 0) { a = {from: "U0-" + (i * 2), out: "loser"}; b = {from: "U0-" + (i * 2 + 1), out: "loser"}; }
+     else if (r % 2 === 1) { a = {from: "L" + (r - 1) + "-" + (i * 2), out: "winner"}; b = {from: "L" + (r - 1) + "-" + (i * 2 + 1), out: "winner"}; }
+     else { a = {from: "L" + (r - 1) + "-" + i, out: "winner"}; b = {from: "U" + (r / 2) + "-" + (i * 2), out: "loser"}; }
+     arr.push({id: `L${r}-${i}`, a, b, round: r, idx: i, kind: "lower"});
+   }
+   L.push(arr);
+ }
+ function resolve(src) {
+   if (src.team !== undefined) return bt[src.team] || "";
+   let s = state.scores[src.from];
+   if (!s || s.winner === undefined) return "";
+   let prev = [...U.flat(), ...L.flat()].find(m => m.id === src.from);
+   if (!prev) return "";
+   let side = s.winner;
+   if (src.out === "loser") side = 1 - side;
+   return resolve(prev[side === 0 ? "a" : "b"]);
+ }
+ function data(m) {
+   let a = resolve(m.a), b = resolve(m.b), s = state.scores[m.id];
+   return {...m, ta: a, tb: b, sa: s?.sa ?? "", sb: s?.sb ?? "", winner: s?.winner};
+ }
+ return {U: U.map(x => x.map(data)), L: L.map(x => x.map(data)), rt};
+}
+function card(m) {
+ let has = m.winner !== undefined;
+ let a = m.ta || "Ожидание", b = m.tb || "Ожидание";
+ return `<div class="match ${has ? "done" : ""}" data-id="${m.id}"><div class="matchtop"><span>Матч ${m.kind === "upper" ? upperNumber(m) : lowerNumber(m)}</span><span class="status">${has ? "✓" : "·"}</span></div>${slot(a, m.sa, m.winner === 0, m.a)}${slot(b, m.sb, m.winner === 1, m.b)}<div class="matchfoot">${has ? "Победитель: " + (m.winner === 0 ? a : b) : "Нажми, чтобы внести результат"}</div></div>`;
+}
+function upperNumber(m) { return 1 + ([0, 16, 24, 28, 30][m.round] || 0) + m.idx; }
+function lowerNumber(m) { return 32 + ([0, 16, 24, 32, 36, 40, 42, 44][m.round] || 0) + m.idx; }
+function slot(n, s, w, src) {
+ return `<div class="slot ${w ? "winner" : ""}"><span class="seed">${src.team !== undefined ? src.team + 1 : ""}</span><span class="name" ${src.team !== undefined ? `data-team-edit="${src.team}" title="Нажми, чтобы изменить участника"` : ""}>${esc(n)}</span><span class="score">${s !== "" ? s : ""}</span></div>`;
+}
+function esc(s) {
+ return String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+function escAttr(s) {
+ return String(s).replace(/"/g, "&quot;");
+}
+function updateCount() {
+ $("count").textContent = state.roster.filter(Boolean).length;
+}
+function renderBracketsOnly() {
+ const {U, L} = build();
+ $("upper").innerHTML = U.map((r, i) => `<div class="round"><h3>${["1/2 финала", "1/4 финала", "1/8 финала", "1/16 финала", "Финал верхней сетки"][i]}<small>${r.length} матчей · раунд ${i + 1}</small></h3><div class="matches">${r.map(card).join("")}</div></div>`).join("");
+ $("lower").innerHTML = L.map((r, i) => `<div class="round"><h3>Нижняя · раунд ${i + 1}<small>${r.length} матчей</small></h3><div class="matches">${r.map(card).join("")}</div></div>`).join("");
+ const champU = U[4][0], champL = L[7][0];
+ let g = {id: "GF", ta: champU.ta || "", tb: champL.ta || "", sa: state.scores.GF?.sa ?? "", sb: state.scores.GF?.sb ?? "", winner: state.scores.GF?.winner, a: {}, b: {}};
+ $("grand").innerHTML = `<div class="round" style="width:260px"><h3>Гранд-финал<small>Матч за чемпионство</small></h3><div class="matches">${card({...g, kind: "grand", round: 0, idx: 0})}</div></div>`;
+ document.querySelectorAll("[data-team-edit]").forEach(el => el.addEventListener("click", e => {
+   e.stopPropagation();
+   let i = +el.dataset.teamEdit;
+   let value = prompt("Новое название участника:", state.bracket[i] || state.roster[i] || "");
+   if (value !== null) {
+     const clean = value.trim();
+     state.bracket[i] = clean;
+     state.roster[i] = clean;
+     persist();
+     render();
+   }
+ }));
+ document.querySelectorAll(".match").forEach(el => el.addEventListener("click", () => openMatch(el.dataset.id)));
+}
+function render() {
+ const {rt} = build();
+ updateCount();
+ $("roster").innerHTML = Array.from({length: 5}, (_, c) => `<div>${rt.slice(c * 6, c * 6 + 6).map((v, i) => {
+   const idx = c * 6 + i;
+   return `<input type="text" class="team-input" data-team="${idx}" value="${escAttr(v)}" placeholder="— пусто —">`;
+ }).join("")}</div>`).join("");
+ renderBracketsOnly();
+ document.querySelectorAll("[data-team]").forEach(el => {
+   el.addEventListener("input", () => {
+     let i = +el.dataset.team;
+     const clean = el.value.trim();
+     state.roster[i] = clean;
+     state.bracket[i] = clean;
+     persist();
+     updateCount();
+     renderBracketsOnly();
+   });
+   el.addEventListener("keydown", e => {
+     if (e.key === "Enter") {
+       e.preventDefault();
+       el.blur();
+     }
+   });
+ });
+}
+window.addEventListener("beforeunload", persist);
+window.addEventListener("pagehide", persist);
+function openMatch(id) {
+ let {U, L} = build();
+ let m = [...U.flat(), ...L.flat()].find(x => x.id === id);
+ if (id === "GF") {
+   let u = U[4][0], l = L[7][0];
+   m = {id, ta: u.ta, tb: l.ta, sa: state.scores.GF?.sa ?? "", sb: state.scores.GF?.sb ?? ""};
+ }
+ if (!m) return;
+ if (!m.ta || !m.tb) { alert("Сначала должны определиться оба участника матча."); return; }
+ active = id;
+ $("modalTitle").textContent = id === "GF" ? "Гранд-финал" : "Матч " + (id[0] === "U" ? upperNumber(m) : lowerNumber(m));
+ $("modalInfo").textContent = id;
+ $("labelA").textContent = m.ta;
+ $("labelB").textContent = m.tb;
+ $("scoreA").value = m.sa ?? 0;
+ $("scoreB").value = m.sb ?? 0;
+ $("modal").classList.add("open");
+}
+$("cancel").onclick = () => $("modal").classList.remove("open");
+$("save").onclick = () => {
+ let a = +$("scoreA").value, b = +$("scoreB").value;
+ if (a === b) { alert("При равном счёте выбери победителя, изменив результат."); return; }
+ state.scores[active] = {sa: a, sb: b, winner: a > b ? 0 : 1};
+ persist();
+ $("modal").classList.remove("open");
+ render();
+};
+$("search").oninput = e => {
+ let q = e.target.value.toLowerCase();
+ document.querySelectorAll(".team-input").forEach(x => x.style.outline = q && x.value.toLowerCase().includes(q) ? "2px solid var(--gold)" : "none");
+};
+$("export").onclick = () => {
+ let blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"}), a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "tournament.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+};
+function setZoom(z) {
+ zoom = Math.max(.5, Math.min(1.5, z));
+ document.querySelectorAll(".bracket").forEach(x => x.style.zoom = zoom);
+ $("zoomlabel").textContent = Math.round(zoom * 100) + "%";
+}
+$("zin").onclick = () => setZoom(zoom + .1);
+$("zout").onclick = () => setZoom(zoom - .1);
+$("fit").onclick = () => setZoom(1);
+$("fullscreen").onclick = () => { $("upperWrap").requestFullscreen?.(); };
+render();
+persist();
+</script></body></html>
